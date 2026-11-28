@@ -10,6 +10,55 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f9f5ee">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101f28">
 <title>CatitoTrip</title>
+  <link rel="apple-touch-icon" href="./catitotrip-logo%20.PNG" data-retrato>
+<link rel="icon" type="image/png" href="./catitotrip-logo%20.PNG" data-retrato>
+<style>
+  #brand svg { display: none; }
+  #brand::before {
+    content: "";
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 10px;
+    background: var(--retrato, url("./catitotrip-logo%20.PNG")) center / cover;
+  }
+</style>
+<script>
+  // O app antigo cria ícones do gatinho durante a abertura.
+  // Mantém os ícones do retrato e atualiza a imagem do manifesto.
+  const retratoURL = new URL("./catitotrip-logo%20.PNG", location.href).href;
+  new MutationObserver(() => {
+    for (const link of document.head.querySelectorAll(
+      'link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]'
+    )) {
+      if (link.hasAttribute("data-retrato")) continue;
+      if (link.rel === "manifest" && link.href.startsWith("data:")) {
+        const dados = JSON.parse(decodeURIComponent(
+          link.href.slice(link.href.indexOf(",") + 1)
+        ));
+        dados.icons = [{ src: retratoURL, type: "image/png", purpose: "any" }];
+        link.setAttribute("data-retrato", "");
+        link.href = "data:application/manifest+json," +
+          encodeURIComponent(JSON.stringify(dados));
+      } else if (link.rel !== "manifest") {
+        link.remove();
+      }
+    }
+  }).observe(document.head, { childList: true });
+
+  // Guarda o retrato para o cabeçalho funcionar também sem internet.
+  (async () => {
+    const cache = await caches.open("catitotrip-retrato-v1");
+    let imagem = await cache.match(retratoURL);
+    if (!imagem) {
+      imagem = await fetch(retratoURL);
+      if (!imagem.ok) return;
+      await cache.put(retratoURL, imagem.clone());
+    }
+    const local = URL.createObjectURL(await imagem.blob());
+    document.documentElement.style.setProperty("--retrato", `url("${local}")`);
+  })().catch(() => {});
+</script>
 <style>
 :root{color-scheme:light dark;--bg:#f9f5ee;--card:#fffdf8;--ink:#153845;--muted:#4f6971;--line:#e4ded2;--teal:#006477;--on:#fff;--accent:#ffb071;--soft:#e1f1ee;--warn:#8a331d;--warn-bg:#ffeadb;--shadow:0 8px 24px #1638460c}
 @media(prefers-color-scheme:dark){:root{--bg:#101f28;--card:#172b35;--ink:#f2f3e9;--muted:#b8cbd1;--line:#35505a;--teal:#9ee5e5;--on:#10232a;--soft:#21454d;--warn:#ffc4a3;--warn-bg:#542c29;--shadow:none}}
